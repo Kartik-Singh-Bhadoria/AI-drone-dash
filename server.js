@@ -3,9 +3,7 @@ import fetch from 'node-fetch';
 
 const app = express();
 const port = process.env.PORT || 3000;
-
-const GEMINI_API_KEY = 'AQ.Ab8RN6Iphh6JKaHpq7HPbHfjwJCF77grQuZkyov5mtq9XrcvMA';
-const GEMINI_API_URL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-lite:generateContent?key=${GEMINI_API_KEY}`;
+const GEMINI_API_URL = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-lite:generateContent';
 
 app.use(express.json());
 
@@ -15,8 +13,16 @@ app.post('/api/assistant', async (req, res) => {
     return res.status(400).json({ error: 'Missing prompt in request body.' });
   }
 
+  const apiKey = process.env.GEMINI_API_KEY;
+  if (!apiKey) {
+    return res.status(500).json({ error: 'Missing GEMINI_API_KEY environment variable.' });
+  }
+
   try {
-    const response = await fetch(GEMINI_API_URL, {
+    const url = new URL(GEMINI_API_URL);
+    url.searchParams.set('key', apiKey);
+
+    const response = await fetch(url, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
